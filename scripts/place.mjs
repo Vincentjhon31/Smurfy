@@ -41,7 +41,8 @@ export function powershell(command) {
 /** Smurfy windows started from release\win-unpacked. Their files are in use, so the folder can't be replaced. */
 export function openFromUnpacked() {
   const folder = `${resolve(UNPACKED)}\\`.replaceAll("'", "''");
-  const ids = powershell(`Get-Process Smurfy -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith('${folder}', 'OrdinalIgnoreCase') } | ForEach-Object Id`);
+  // `exit 0`: with no Smurfy running at all, Get-Process would end the command with code 1 although it was told to keep quiet.
+  const ids = powershell(`Get-Process Smurfy -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith('${folder}', 'OrdinalIgnoreCase') } | ForEach-Object Id; exit 0`);
   return ids.split(/\s+/).filter(Boolean);
 }
 
