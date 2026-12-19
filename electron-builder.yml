@@ -1,0 +1,65 @@
+# Packaging for Windows. Build with: npm run dist (installer) or npm run pack (unpacked folder, for testing).
+appId: app.smurfy.desktop
+productName: Smurfy
+copyright: Copyright © 2026 Smurfy
+directories:
+  output: release
+  buildResources: resources
+files:
+  - out/**/*
+  - resources/icon.png
+  - package.json
+  - '!**/*.map'
+  # Only what a terminal needs on 64-bit Windows. The rest of the package is sources and other systems.
+  - '!node_modules/node-pty/{build,deps,scripts,src,third_party,typings}/**'
+  - '!node_modules/node-pty/prebuilds/{darwin-*,linux-*,win32-arm64}/**'
+  - '!node_modules/node-pty/node_modules/node-addon-api/**'
+  # The same for the database. `build` holds leftovers of the compiler that name folders of the computer it ran on.
+  - '!node_modules/better-sqlite3/{build,deps,src,binding.gyp}/**'
+  - '!node_modules/better-sqlite3/binding.gyp'
+  - '!node_modules/better-sqlite3/prebuilds/{darwin-*,linux*,win32-arm64}.node'
+  - '!**/*.pdb'
+# Both native modules ship ready-made binaries that fit every Electron version, so nothing is compiled here.
+npmRebuild: false
+extraResources:
+  - from: resources/THIRD_PARTY_NOTICES.txt
+    to: THIRD_PARTY_NOTICES.txt
+asar: true
+asarUnpack:
+  - '**/*.node'
+  - node_modules/node-pty/**
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: resources/icon.ico
+nsis:
+  # One name for every version: release\ holds only the newest installer, and a GitHub release keeps the name as it is
+  # (GitHub turns spaces into dots, which would no longer match latest.yml).
+  artifactName: Smurfy-Setup.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Smurfy
+  include: resources/installer.nsh
+  installerIcon: resources/icon.ico
+  uninstallerIcon: resources/icon.ico
+  # Conversations and settings stay when Smurfy is removed. The README says where they are.
+  deleteAppDataOnUninstall: false
+# Where installed copies look for new versions: the releases of this GitHub repository. It is fixed inside each installer,
+# so change it only before a release. The repository must be public, as Smurfy sends no password. See docs/RELEASING.md.
+publish:
+  provider: github
+  owner: Vincentjhon31
+  repo: Smurfy
+  releaseType: release
+# Electron fuses are switches burned into the executable. These turn off ways to run the app as something else.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false

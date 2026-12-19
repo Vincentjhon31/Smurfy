@@ -1,0 +1,400 @@
+@import 'tailwindcss';
+
+/*
+  Smurfy design tokens, built from the Smurfy logo (a violet folded-ribbon S).
+  Two signal colors carry all meaning: violet = something is working, amber = something needs you.
+  Everything else is a cool neutral with a faint violet cast. light-dark() follows Settings → Appearance,
+  because Electron's theme setting drives prefers-color-scheme.
+*/
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#efeef4, #131218);
+  --surface: light-dark(#f9f8fc, #19181f);
+  --raised: light-dark(#ffffff, #211f29);
+  --sunken: light-dark(#e7e5ee, #0e0d12);
+  --hover: light-dark(rgb(27 24 37 / 0.055), rgb(234 232 240 / 0.06));
+  --selected: light-dark(rgb(106 43 224 / 0.1), rgb(164 123 255 / 0.15));
+  --line: light-dark(#dedbe7, #2c2935);
+  --line-strong: light-dark(#c6c2d3, #3d3948);
+
+  --text: light-dark(#1b1825, #eae8f0);
+  --text-muted: light-dark(#5c576a, #a39eb1);
+  --text-faint: light-dark(#878296, #716c80);
+
+  --accent: light-dark(#6a2be0, #a47bff);
+  --accent-strong: light-dark(#5420bb, #c3a7ff);
+  --accent-soft: light-dark(#eee6ff, #2a1f47);
+  --on-accent: light-dark(#ffffff, #160b2e);
+  --attention: light-dark(#b85a0c, #f0a04b);
+  --attention-soft: light-dark(#fcecdb, #3b2a17);
+  --danger: light-dark(#bf3a32, #e8675e);
+  --danger-soft: light-dark(#f8e1df, #3a1d1b);
+  --success: light-dark(#2c7a4d, #62bf88);
+
+  --shadow-float: light-dark(
+    0 12px 32px -8px rgb(27 18 52 / 0.22),
+    0 12px 32px -8px rgb(0 0 0 / 0.6)
+  );
+
+  --radius-panel: 10px;
+  --radius-control: 7px;
+  --radius-tag: 4px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-attention: var(--attention);
+  --color-attention-soft: var(--attention-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+
+  --font-sans: 'Instrument Sans Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Commit Mono', 'Cascadia Mono', Consolas, monospace;
+
+  /* Type scale for a dense desktop tool: 11.5 / 12.5 / 13.5 / 15 / 18 / 24 */
+  --text-caption: 11.5px;
+  --text-caption--line-height: 16px;
+  --text-small: 12.5px;
+  --text-small--line-height: 18px;
+  --text-body: 13.5px;
+  --text-body--line-height: 20px;
+  --text-lead: 15px;
+  --text-lead--line-height: 22px;
+  --text-title: 18px;
+  --text-title--line-height: 24px;
+  --text-display: 24px;
+  --text-display--line-height: 30px;
+
+  --radius-panel: var(--radius-panel);
+  --radius-control: var(--radius-control);
+  --radius-tag: var(--radius-tag);
+  --shadow-float: var(--shadow-float);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'ss01', 'cv11';
+  overflow: hidden;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable='true'],
+.selectable {
+  user-select: text;
+}
+
+/* Window dragging: the top bar drags the window, its controls don't. */
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* In the base layer, so a utility such as outline-none on a text box can replace it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-radius: var(--radius-tag);
+  }
+}
+
+/* While the theme changes, colors switch at once instead of animating from the old theme. */
+.no-transitions *,
+.no-transitions *::before,
+.no-transitions *::after {
+  transition: none !important;
+}
+
+/* Thin, quiet scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* The status lamp: one shape, three meanings. */
+.lamp {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+.lamp[data-state='working'] {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  animation: lamp-pulse 1.6s ease-in-out infinite;
+}
+.lamp[data-state='needs-you'] {
+  background: var(--attention);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--attention) 24%, transparent);
+}
+.lamp[data-state='failed'] {
+  background: var(--danger);
+  box-shadow: none;
+}
+.lamp[data-state='done'] {
+  background: var(--success);
+  box-shadow: none;
+}
+@keyframes lamp-pulse {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Message text rendered from markdown. */
+.prose-msg {
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+.prose-msg > * + * {
+  margin-top: 10px;
+}
+.prose-msg h1,
+.prose-msg h2,
+.prose-msg h3 {
+  font-weight: 600;
+  font-size: 15px;
+}
+.prose-msg ul,
+.prose-msg ol {
+  padding-left: 20px;
+}
+.prose-msg ul {
+  list-style: disc;
+}
+.prose-msg ol {
+  list-style: decimal;
+}
+.prose-msg li.task-list-item {
+  list-style: none;
+  margin-left: -18px;
+}
+.prose-msg a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-msg code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--sunken);
+  border-radius: var(--radius-tag);
+  padding: 1px 4px;
+}
+.prose-msg pre {
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+  white-space: pre-wrap;
+}
+.prose-msg pre code {
+  background: none;
+  padding: 0;
+}
+.prose-msg table {
+  border-collapse: collapse;
+}
+.prose-msg th,
+.prose-msg td {
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+}
+.prose-msg blockquote {
+  border-left: 3px solid var(--line-strong);
+  padding-left: 10px;
+  color: var(--text-muted);
+}
+
+/* The guide: a page to read, so larger and with more air than a reply. */
+.guide {
+  font-size: 15px;
+  line-height: 25px;
+}
+.guide h1 {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.guide h2 {
+  margin-top: 40px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.guide > * + * {
+  margin-top: 12px;
+}
+.guide > h2 + * {
+  margin-top: 8px;
+}
+.guide ul,
+.guide ol {
+  padding-left: 22px;
+}
+.guide ul {
+  list-style: disc;
+}
+.guide ol {
+  list-style: decimal;
+}
+.guide li + li {
+  margin-top: 5px;
+}
+.guide table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.guide th {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+}
+.guide th,
+.guide td {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 14px 7px 0;
+  vertical-align: top;
+}
+.guide td:first-child {
+  min-width: 120px;
+}
+
+mark.hit {
+  background: color-mix(in srgb, var(--attention) 26%, transparent);
+  color: inherit;
+  border-radius: 2px;
+}
+
+/* Canvas: the library's parts in Smurfy's colors. */
+.react-flow {
+  --xy-background-color: var(--surface);
+  --xy-edge-stroke: var(--text-faint);
+  --xy-edge-stroke-selected: var(--accent);
+  --xy-selection-background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+  --xy-selection-border: 1px solid var(--accent);
+  --xy-edge-label-background-color: var(--surface);
+  --xy-edge-label-color: var(--text-muted);
+  --xy-attribution-background-color: transparent;
+  font-family: inherit;
+}
+.react-flow__attribution a {
+  color: var(--text-faint);
+}
+.react-flow__edge-text {
+  font-size: 12px;
+}
+.react-flow__handle {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--surface);
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.react-flow__node:hover > .react-flow__handle,
+.react-flow__node.selected > .react-flow__handle,
+.react-flow.connecting .react-flow__handle,
+.react-flow__handle.connectingto {
+  opacity: 1;
+}
+.react-flow__resize-control.handle {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.react-flow__nodesselection-rect {
+  border: 1px dashed var(--accent);
+  background: transparent;
+}
+
+/* Colored code in the file viewer. */
+.code .hljs-comment,
+.code .hljs-quote {
+  color: var(--text-faint);
+}
+.code .hljs-keyword,
+.code .hljs-selector-tag,
+.code .hljs-built_in,
+.code .hljs-type {
+  color: var(--accent-strong);
+}
+.code .hljs-string,
+.code .hljs-regexp,
+.code .hljs-addition,
+.code .hljs-template-variable {
+  color: var(--success);
+}
+.code .hljs-number,
+.code .hljs-literal,
+.code .hljs-symbol,
+.code .hljs-meta {
+  color: var(--attention);
+}
+.code .hljs-title,
+.code .hljs-attr,
+.code .hljs-attribute,
+.code .hljs-name,
+.code .hljs-variable,
+.code .hljs-section {
+  color: light-dark(#1f57c3, #8ab6ff);
+}
+.code .hljs-deletion {
+  color: var(--danger);
+}
+
+/* What a right-click menu is about, while it is open. */
+[data-menu-open] {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}

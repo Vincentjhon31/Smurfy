@@ -1,0 +1,13 @@
+node_modules/
+out/
+dist/
+release/
+*.log
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+# Local only: a design tool's cache, and the first brief given to the AI that started this project.
+.impeccable/
+prompt.md

@@ -1,0 +1,1 @@
+ALTER TABLE `conversations` ADD `folders` text DEFAULT '[]' NOT NULL;

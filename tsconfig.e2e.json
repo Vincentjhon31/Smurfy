@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2023",
+      "DOM"
+    ]
+  },
+  "include": [
+    "e2e/**/*",
+    "playwright.config.ts",
+    "playwright.real.config.ts",
+    "playwright.speed.config.ts"
+  ]
+}

@@ -1,0 +1,5 @@
+# For end-to-end tests: what electron-builder writes into resources\ for a GitHub feed. Nothing is asked of GitHub, updater.mjs stands in.
+owner: smurfy-tests
+repo: smurfy
+provider: github
+updaterCacheDirName: smurfy-updater

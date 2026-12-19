@@ -1,0 +1,65 @@
+# Publishes a new version of Smurfy when its tag is pushed: tag v0.15.0 builds Smurfy 0.15.0 and makes the GitHub release.
+# Installed copies find the release within six hours and offer the update (docs/RELEASING.md).
+# To release: raise "version" in package.json, write release-notes/<version>.md, commit, then npm run ship.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write # to make the release and upload its files
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: The tag matches package.json, and the notes are written
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne $env:TAG) { throw "The tag $env:TAG does not match version $version in package.json." }
+          if (-not (Test-Path "release-notes/$version.md")) { throw "release-notes/$version.md is missing. Users read it before they update." }
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - run: npm test
+
+      # Builds, packs and checks it: the security locks in the program file, latest.yml, and the update address inside.
+      # The end-to-end tests run before the tag is made, on the developer's computer (npm run release).
+      - name: Build the installer
+        run: node scripts/release.mjs --skip-tests
+
+      # Not a pre-release, so installed copies are offered it. Unsigned until there is a certificate (docs/RELEASING.md).
+      - name: Publish the GitHub release
+        run: node scripts/publish.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Keep the build if publishing failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smurfy-${{ github.ref_name }}
+          path: |
+            release/Smurfy-Setup.exe
+            release/Smurfy-Setup.exe.blockmap
+            release/latest.yml
+          if-no-files-found: ignore
+          retention-days: 7
