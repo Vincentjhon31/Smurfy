@@ -5,11 +5,11 @@
 //   npm run release                  everything
 //   npm run release -- --skip-tests  when you have just run them
 // Installed copies look for updates on GitHub (publish in electron-builder.yml). Then: npm run publish:github. See docs/RELEASING.md.
-import { execFileSync, execSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { INSTALLER, place, RELEASE, STAGING, waitingMessage } from './place.mjs';
+import { INSTALLER, place, powershell, RELEASE, STAGING, waitingMessage } from './place.mjs';
 
 const args = process.argv.slice(2);
 const stop = (why) => {
@@ -44,7 +44,7 @@ run(`npx electron-builder --win nsis --publish never "-c.directories.output=${ST
 // ---- Is it what it should be? ----
 const installer = join(STAGING, INSTALLER);
 if (!existsSync(installer)) stop(`${installer} is missing.`);
-const signature = execFileSync('powershell', ['-NoProfile', '-Command', `(Get-AuthenticodeSignature -LiteralPath '${installer.replaceAll("'", "''")}').Status`], { encoding: 'utf8' }).trim();
+const signature = powershell(`(Get-AuthenticodeSignature -LiteralPath '${installer.replaceAll("'", "''")}').Status`);
 const signed = signature === 'Valid';
 if (!signed && (process.env.CSC_LINK || process.env.WIN_CSC_LINK)) stop(`A certificate was set up, but the installer's signature is “${signature}”.`);
 const fuses = execSync(`npx electron-fuses read --app "${join(STAGING, 'win-unpacked', 'Smurfy.exe')}"`, { encoding: 'utf8' });

@@ -29,10 +29,19 @@ function move(from, to) {
   }
 }
 
+/**
+ * Runs a command in Windows PowerShell 5.1, which every Windows has. Started from PowerShell 7, as in GitHub Actions, it
+ * would get PowerShell 7's module folders and fail to load its own commands, so it is given none and uses its default ones.
+ */
+export function powershell(command) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'));
+  return execFileSync('powershell', ['-NoProfile', '-Command', command], { encoding: 'utf8', env }).trim();
+}
+
 /** Smurfy windows started from release\win-unpacked. Their files are in use, so the folder can't be replaced. */
 export function openFromUnpacked() {
   const folder = `${resolve(UNPACKED)}\\`.replaceAll("'", "''");
-  const ids = execFileSync('powershell', ['-NoProfile', '-Command', `Get-Process Smurfy -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith('${folder}', 'OrdinalIgnoreCase') } | ForEach-Object Id`], { encoding: 'utf8' });
+  const ids = powershell(`Get-Process Smurfy -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith('${folder}', 'OrdinalIgnoreCase') } | ForEach-Object Id`);
   return ids.split(/\s+/).filter(Boolean);
 }
 
